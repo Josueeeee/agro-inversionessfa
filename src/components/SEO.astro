@@ -1,0 +1,111 @@
+---
+import { site } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  canonical?: string;
+}
+
+const {
+  title = `${site.name} — Productos, maquinaria y servicios en Honduras`,
+  description = site.longDescription,
+  image = site.ogImage,
+  canonical = Astro.url.href,
+} = Astro.props;
+
+const absoluteImage = new URL(image, site.url).toString();
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${site.url}#org`,
+  name: site.legalName,
+  alternateName: 'Agro Inversiones SFA',
+  description: site.longDescription,
+  url: site.url,
+  email: site.email,
+  telephone: `+${site.whatsapp}`,
+  foundingDate: String(site.founded),
+  logo: new URL(site.logo, site.url).toString(),
+  image: absoluteImage,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    addressCountry: site.address.countryCode,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: site.address.lat,
+    longitude: site.address.lng,
+  },
+  openingHours: site.hours,
+  areaServed: {
+    '@type': 'AdministrativeArea',
+    name: 'Ocotepeque, Honduras',
+  },
+  sameAs: site.sameAs,
+  knowsAbout: [
+    'Agropecuaria',
+    'Ganadería',
+    'Granos básicos',
+    'Café',
+    'Lácteos',
+    'Construcción',
+    'Maquinaria pesada',
+    'Topografía',
+    'Bienes raíces',
+    'Lotificación',
+    'Transporte',
+    'Combustibles',
+    'Ambulancia privada',
+    'Farmacia',
+    'Servicios funerarios',
+    'Floristería',
+    'Apicultura',
+    'Comercio',
+  ],
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}#website`,
+  url: site.url,
+  name: site.name,
+  description: site.shortDescription,
+  inLanguage: 'es-HN',
+  publisher: { '@id': `${site.url}#org` },
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="author" content={site.legalName} />
+<meta name="geo.region" content={`${site.address.countryCode}-OC`} />
+<meta name="geo.placename" content={`${site.address.locality}, ${site.address.region}`} />
+<meta name="geo.position" content={`${site.address.lat};${site.address.lng}`} />
+<meta name="ICBM" content={`${site.address.lat}, ${site.address.lng}`} />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_HN" />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={absoluteImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${site.name} — ${site.address.locality}, ${site.address.region}`} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absoluteImage} />
+
+<script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+<script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />

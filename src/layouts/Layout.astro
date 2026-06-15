@@ -1,0 +1,191 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import SEO from '../components/SEO.astro';
+import type { Lang } from '../i18n/translations';
+import { altLang, localizePath } from '../i18n/utils';
+import { site } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  lang?: Lang;
+}
+
+const { title, description, image, lang = 'es' } = Astro.props;
+const altL = altLang(lang);
+const altHref = new URL(localizePath(Astro.url.pathname, altL), site.url).toString();
+const selfHref = new URL(localizePath(Astro.url.pathname, lang), site.url).toString();
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#244c16" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="alternate" hreflang={lang} href={selfHref} />
+    <link rel="alternate" hreflang={altL} href={altHref} />
+    <link rel="alternate" hreflang="x-default" href={site.url} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <SEO title={title} description={description} image={image} />
+    <ClientRouter />
+  </head>
+  <body>
+    <Header lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <WhatsAppFab lang={lang} />
+
+    <script>
+      import Lenis from 'lenis';
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const setup = () => {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Lenis smooth scroll
+        const lenis = new Lenis({
+          duration: 1.05,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: !reduceMotion,
+        });
+
+        function raf(time: number) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        lenis.on('scroll', ScrollTrigger.update);
+        ScrollTrigger.defaults({ scroller: document.body });
+
+        // IntersectionObserver reveals
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+        );
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+        if (reduceMotion) return;
+
+        // GSAP: Hero text split reveal
+        const heroTitle = document.querySelector('[data-hero-title]');
+        if (heroTitle) {
+          const spans = heroTitle.querySelectorAll('[data-split]');
+          gsap.from(spans, {
+            yPercent: 110,
+            opacity: 0,
+            duration: 1.1,
+            stagger: 0.12,
+            ease: 'expo.out',
+            delay: 0.2,
+          });
+        }
+
+        // GSAP: Parallax on photo elements
+        document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+          const speed = Number(el.dataset.parallax) || 0.15;
+          gsap.to(el, {
+            yPercent: speed * 100,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        });
+
+        // GSAP: Section reveal headlines
+        document.querySelectorAll<HTMLElement>('[data-fade-up]').forEach((el) => {
+          gsap.from(el, {
+            y: 60,
+            opacity: 0,
+            duration: 1,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 85%' },
+          });
+        });
+
+        // Magnetic CTAs
+        document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((btn) => {
+          const strength = 0.25;
+          btn.addEventListener('mousemove', (e: MouseEvent) => {
+            const r = btn.getBoundingClientRect();
+            const x = e.clientX - r.left - r.width / 2;
+            const y = e.clientY - r.top - r.height / 2;
+            gsap.to(btn, { x: x * strength, y: y * strength, duration: 0.4, ease: 'power3.out' });
+          });
+          btn.addEventListener('mouseleave', () => {
+            gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1,0.4)' });
+          });
+        });
+
+        // Custom cursor dot
+        const cursor = document.getElementById('cursor-dot');
+        if (cursor && window.matchMedia('(pointer: fine)').matches) {
+          let mx = 0, my = 0, cx = 0, cy = 0;
+          window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
+          const loop = () => {
+            cx += (mx - cx) * 0.18;
+            cy += (my - cy) * 0.18;
+            cursor.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+            requestAnimationFrame(loop);
+          };
+          loop();
+          document.querySelectorAll('a, button, [data-cursor-grow]').forEach((el) => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('is-grow'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('is-grow'));
+          });
+        }
+      };
+
+      setup();
+      document.addEventListener('astro:after-swap', setup);
+    </script>
+
+    <div id="cursor-dot" aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-[60] -translate-x-1/2 -translate-y-1/2 hidden md:block">
+      <span class="block w-3 h-3 rounded-full bg-sun-300 mix-blend-difference transition-all duration-300 ease-out"></span>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  #cursor-dot.is-grow span {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: transparent;
+    border: 1px solid #f5b521;
+  }
+  html.lenis,
+  html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+  .lenis.lenis-scrolling iframe { pointer-events: none; }
+</style>

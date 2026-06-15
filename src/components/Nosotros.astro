@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import nosotrosImg from '../assets/images/nosotros.jpg';
+import type { Lang } from '../i18n/translations';
+import { getT } from '../i18n/translations';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = getT(lang);
+---
+
+<section id="manifiesto" class="bg-ink-50 relative">
+  <div class="container-page py-24 sm:py-32">
+    <div class="grid lg:grid-cols-12 gap-12">
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 self-start reveal">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-3xl">
+          <Image
+            src={nosotrosImg}
+            alt="Trabajadores cosechando"
+            widths={[480, 800, 1100]}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            class="w-full h-full object-cover"
+            loading="lazy"
+            data-parallax="0.1"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink-900/40 to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6 text-ink-50">
+            <p class="font-mono text-[10px] uppercase tracking-[0.3em] opacity-80">{t.nosotros.captionTag}</p>
+            <p class="font-serif text-2xl mt-2 leading-snug">
+              {t.nosotros.caption}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 gap-6 text-sm">
+          <div class="border-t border-ink-200 pt-4">
+            <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-ink-400">{t.nosotros.seat}</p>
+            <p class="mt-2 font-serif text-lg leading-snug" set:html={t.nosotros.seatVal}></p>
+          </div>
+          <div class="border-t border-ink-200 pt-4">
+            <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-ink-400">{t.nosotros.dept}</p>
+            <p class="mt-2 font-serif text-lg leading-snug" set:html={t.nosotros.deptVal}></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-7">
+        <div data-fade-up>
+          <p class="eyebrow text-clay-700">{t.nosotros.eyebrow}</p>
+          <h2 class="display-serif mt-5 text-[clamp(2.2rem,5vw,4.5rem)] text-ink-900 text-balance">
+            {t.nosotros.titleA}<br />
+            <span class="italic font-normal">{t.nosotros.titleB}</span><br />
+            <span class="text-clay-700">{t.nosotros.titleC}</span>
+          </h2>
+        </div>
+
+        <div class="mt-10 space-y-6 max-w-2xl text-lg leading-relaxed text-ink-600 text-pretty reveal reveal-delay-1">
+          <p set:html={t.nosotros.p1Html}></p>
+          <p set:html={t.nosotros.p2Html}></p>
+        </div>
+
+        <ol class="mt-14 space-y-px">
+          {t.nosotros.principios.map((p, i) => (
+            <li class="group reveal" style={`transition-delay: ${i * 80}ms`}>
+              <div class="border-t border-ink-200 group-last:border-b py-8 grid grid-cols-12 gap-6 items-start hover:bg-white transition rounded-xl px-4 -mx-4">
+                <p class="col-span-2 font-mono text-xs tracking-[0.2em] text-ink-400 pt-1">{p.n}</p>
+                <h3 class="col-span-10 sm:col-span-3 font-serif text-2xl text-ink-900 leading-tight">{p.titulo}</h3>
+                <p class="col-span-12 sm:col-span-7 text-ink-600 text-pretty leading-relaxed">{p.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

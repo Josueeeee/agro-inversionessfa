@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import { categorias } from '../data/categorias';
+import type { Lang } from '../i18n/translations';
+import { getT } from '../i18n/translations';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = getT(lang);
+
+const acentoClass: Record<string, { tag: string; dot: string; hover: string }> = {
+  moss: { tag: 'text-moss-300', dot: 'bg-moss-400', hover: 'group-hover:text-moss-300' },
+  barn: { tag: 'text-barn-200', dot: 'bg-barn-400', hover: 'group-hover:text-barn-200' },
+  sun: { tag: 'text-sun-200', dot: 'bg-sun-300', hover: 'group-hover:text-sun-200' },
+  clay: { tag: 'text-clay-200', dot: 'bg-clay-400', hover: 'group-hover:text-clay-200' },
+  ink: { tag: 'text-ink-100', dot: 'bg-ink-100', hover: 'group-hover:text-ink-100' },
+};
+---
+
+<section id="categorias" class="py-24 sm:py-32 bg-ink-50">
+  <div class="container-page">
+    <div class="grid lg:grid-cols-12 gap-8 mb-16 lg:mb-24">
+      <div class="lg:col-span-5" data-fade-up>
+        <p class="eyebrow text-moss-700">{t.categorias.eyebrow}</p>
+        <h2 class="display-serif mt-5 text-[clamp(2.4rem,5vw,4.5rem)] text-ink-900">
+          {t.categorias.titleA}<br />
+          <span class="italic font-normal text-moss-700">{t.categorias.titleB}</span>
+        </h2>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7 reveal reveal-delay-1 flex items-end">
+        <p class="text-lg leading-relaxed text-ink-600 text-pretty">
+          {t.categorias.intro}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-6 gap-6 lg:gap-8 auto-rows-[minmax(0,1fr)]">
+      {categorias.map((cat, idx) => {
+        const a = acentoClass[cat.acento];
+        const spanMap = ['lg:col-span-4', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-3'];
+        const spanClass = spanMap[idx] ?? 'lg:col-span-2';
+        const tr = cat.i18n[lang];
+        return (
+          <article
+            data-tilt
+            class={`group relative overflow-hidden rounded-3xl bg-white reveal min-h-[28rem] lg:min-h-[34rem] ${spanClass}`}
+            style={`transition-delay: ${idx * 70}ms`}
+          >
+            <div class="absolute inset-0 will-change-transform">
+              <Image
+                src={cat.imagen}
+                alt={tr.nombre}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                class="w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-105"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent"></div>
+            </div>
+
+            <div class="relative h-full flex flex-col justify-between p-7 sm:p-9 text-ink-50" style="transform-style: preserve-3d;">
+              <div class="flex items-center justify-between" style="transform: translateZ(40px);">
+                <span class="font-mono text-[11px] tracking-[0.3em] opacity-80">N&deg; {cat.numero}</span>
+                <span class={`inline-block w-2 h-2 rounded-full ${a.dot}`}></span>
+              </div>
+
+              <div style="transform: translateZ(60px);">
+                <h3 class={`font-serif text-3xl sm:text-4xl leading-tight transition ${a.hover}`}>
+                  {tr.nombre}
+                </h3>
+                <p class="mt-3 text-sm sm:text-base text-ink-100/85 max-w-md">
+                  {tr.resumen}
+                </p>
+
+                <details class="mt-5 group/det">
+                  <summary class="cursor-pointer list-none inline-flex items-center gap-2 text-sm font-semibold border-b border-ink-50/40 pb-0.5 hover:border-sun-300 hover:text-sun-300 transition">
+                    <span>{t.categorias.verMas(tr.items.length)}</span>
+                    <svg class="transition-transform group-open/det:rotate-180" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <ul class="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ink-100/90">
+                    {tr.items.map((item) => (
+                      <li class="flex items-start gap-2 leading-snug">
+                        <span class={`mt-1.5 h-1 w-1 rounded-full flex-none ${a.dot}`}></span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  const initTilt = async () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const VanillaTilt = (await import('vanilla-tilt')).default;
+    const cards = document.querySelectorAll<HTMLElement>('[data-tilt]');
+    if (cards.length) {
+      VanillaTilt.init(Array.from(cards), {
+        max: 6,
+        speed: 700,
+        glare: true,
+        'max-glare': 0.15,
+        gyroscope: false,
+        perspective: 1200,
+      });
+    }
+  };
+  initTilt();
+  document.addEventListener('astro:after-swap', initTilt);
+</script>

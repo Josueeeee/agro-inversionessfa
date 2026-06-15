@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import granero from '../assets/images/granero.jpg';
+import caballo from '../assets/images/caballo.jpg';
+import vegetales from '../assets/images/vegetales.jpg';
+import cafe from '../assets/images/cafe.jpg';
+import maquinaria from '../assets/images/maquinaria.jpg';
+import lacteos from '../assets/images/lacteos.jpg';
+import apicultura from '../assets/images/apicultura.jpg';
+import combustible from '../assets/images/combustible.jpg';
+import rio from '../assets/images/rio.jpg';
+import honduras from '../assets/images/honduras.jpg';
+import type { Lang } from '../i18n/translations';
+import { getT } from '../i18n/translations';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = getT(lang);
+
+const labels = {
+  es: {
+    granero: { titulo: 'Granero y silo', tag: 'Logo · Granero' },
+    maquinaria: { titulo: 'Excavadora en obra', tag: 'Logo · Maquinaria' },
+    cafe: { titulo: 'Café en grano', tag: 'Café' },
+    caballo: { titulo: 'Caballo en libertad', tag: 'Logo · Equino' },
+    vegetales: { titulo: 'Hortalizas frescas', tag: 'Cosecha' },
+    lacteos: { titulo: 'Lácteos y derivados', tag: 'Lácteos' },
+    apicultura: { titulo: 'Apicultura', tag: 'Miel y panales' },
+    rio: { titulo: 'Río que cruza el valle', tag: 'Logo · Río' },
+    combustible: { titulo: 'Combustibles', tag: 'Energía' },
+    honduras: { titulo: 'Sierra de Ocotepeque', tag: 'Logo · Montañas' },
+  },
+  en: {
+    granero: { titulo: 'Barn and silo', tag: 'Logo · Barn' },
+    maquinaria: { titulo: 'Excavator on site', tag: 'Logo · Machinery' },
+    cafe: { titulo: 'Coffee beans', tag: 'Coffee' },
+    caballo: { titulo: 'Horse in the wild', tag: 'Logo · Equine' },
+    vegetales: { titulo: 'Fresh vegetables', tag: 'Harvest' },
+    lacteos: { titulo: 'Dairy and derivatives', tag: 'Dairy' },
+    apicultura: { titulo: 'Beekeeping', tag: 'Honey and combs' },
+    rio: { titulo: 'River through the valley', tag: 'Logo · River' },
+    combustible: { titulo: 'Fuels', tag: 'Energy' },
+    honduras: { titulo: 'Ocotepeque sierra', tag: 'Logo · Mountains' },
+  },
+} as const;
+
+const L = labels[lang];
+
+const fotos = [
+  { src: granero, ...L.granero, aspect: 'aspect-[4/5]' },
+  { src: maquinaria, ...L.maquinaria, aspect: 'aspect-[4/3]' },
+  { src: cafe, ...L.cafe, aspect: 'aspect-square' },
+  { src: caballo, ...L.caballo, aspect: 'aspect-[3/4]' },
+  { src: vegetales, ...L.vegetales, aspect: 'aspect-[4/5]' },
+  { src: lacteos, ...L.lacteos, aspect: 'aspect-square' },
+  { src: apicultura, ...L.apicultura, aspect: 'aspect-[3/4]' },
+  { src: rio, ...L.rio, aspect: 'aspect-[4/3]' },
+  { src: combustible, ...L.combustible, aspect: 'aspect-[4/5]' },
+  { src: honduras, ...L.honduras, aspect: 'aspect-[5/4]' },
+];
+---
+
+<section id="galeria" class="bg-ink-900 text-ink-50 py-24 sm:py-32">
+  <div class="container-page">
+    <div class="grid lg:grid-cols-12 gap-8 mb-14">
+      <div class="lg:col-span-7" data-fade-up>
+        <p class="eyebrow text-sun-300">{t.galeria.eyebrow}</p>
+        <h2 class="display-serif mt-5 text-[clamp(2.2rem,5vw,4.5rem)]">
+          {t.galeria.titleA}<br />
+          <span class="italic font-normal text-sun-300">{t.galeria.titleB}</span>
+        </h2>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9 self-end reveal reveal-delay-1">
+        <p class="text-ink-100/80 text-pretty">{t.galeria.intro}</p>
+      </div>
+    </div>
+
+    <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+      {fotos.map((f, i) => (
+        <figure class="reveal break-inside-avoid relative overflow-hidden rounded-2xl group" style={`transition-delay: ${i * 50}ms`}>
+          <Image
+            src={f.src}
+            alt={f.titulo}
+            widths={[400, 700, 1000]}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+            class={`w-full object-cover ${f.aspect} transition duration-[1.2s] group-hover:scale-105`}
+            loading="lazy"
+          />
+          <figcaption class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-ink-900/95 via-ink-900/40 to-transparent">
+            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-sun-300">{f.tag}</p>
+            <p class="font-serif text-xl mt-1">{f.titulo}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

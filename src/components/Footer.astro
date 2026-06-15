@@ -1,0 +1,67 @@
+---
+import type { Lang } from '../i18n/translations';
+import { getT } from '../i18n/translations';
+import { categorias } from '../data/categorias';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = getT(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-ink-900 text-ink-100">
+  <div class="container-page py-20">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-5">
+        <a href="#top" class="flex items-center gap-4">
+          <img src="/logo.png" alt="" class="h-14 w-14 rounded-full" />
+          <div class="leading-tight">
+            <p class="font-serif text-2xl">Agro Inversiones SFA</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-sun-300 mt-1">
+              San Francisco de Asís &middot; Honduras
+            </p>
+          </div>
+        </a>
+        <p class="mt-6 max-w-md text-ink-100/70 text-pretty leading-relaxed">
+          {t.footer.tagline}
+        </p>
+      </div>
+
+      <div class="lg:col-span-3 lg:col-start-7">
+        <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-sun-300 mb-5">{t.footer.lineasLabel}</p>
+        <ul class="space-y-2.5 text-sm">
+          {categorias.map((c) => (
+            <li>
+              <a href="#categorias" class="hover:text-sun-300 transition">{c.i18n[lang].nombre}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3">
+        <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-sun-300 mb-5">{t.footer.contactoLabel}</p>
+        <ul class="space-y-3 text-sm">
+          <li>
+            <a href="mailto:administracion@agro-inversionessfa.org" class="hover:text-sun-300 transition break-all">
+              administracion@<wbr />agro-inversionessfa.org
+            </a>
+          </li>
+          <li class="text-ink-100/70">
+            San Francisco del Valle,<br />
+            Ocotepeque, Honduras
+          </li>
+          <li class="text-ink-100/70">{t.footer.hours}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+      <p class="font-mono uppercase tracking-[0.2em] text-ink-100/50">
+        &copy; {year} Agro Inversiones SFA &middot; {t.footer.copyright}
+      </p>
+      <p class="font-mono uppercase tracking-[0.2em] text-ink-100/50">
+        {t.footer.madeIn} &middot; 14.45&deg; N · 89.12&deg; W
+      </p>
+    </div>
+  </div>
+</footer>

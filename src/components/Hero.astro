@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import heroImg from '../assets/images/hero-main.jpg';
+import type { Lang } from '../i18n/translations';
+import { getT } from '../i18n/translations';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = getT(lang);
+const marquee = [
+  'Agropecuario', 'Ganadería', 'Construcción', 'Transporte',
+  'Bienes Raíces', 'Combustibles', 'Comercio', 'Apicultura', 'Café',
+];
+---
+
+<section id="top" class="relative min-h-[100svh] overflow-hidden bg-ink-900 text-ink-50">
+  <div class="absolute inset-0">
+    <Image
+      src={heroImg}
+      alt=""
+      widths={[800, 1280, 1920]}
+      sizes="100vw"
+      quality={85}
+      class="w-full h-full object-cover opacity-60"
+      loading="eager"
+      data-parallax="0.18"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-ink-900/70 via-ink-900/40 to-ink-900"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink-900/80 via-ink-900/10 to-transparent"></div>
+  </div>
+
+  <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    <span class="aurora aurora-1"></span>
+    <span class="aurora aurora-2"></span>
+    <span class="aurora aurora-3"></span>
+    <span class="grain"></span>
+  </div>
+
+  <div class="relative container-page min-h-[100svh] flex flex-col justify-between pt-32 pb-12">
+    <div class="grid lg:grid-cols-12 gap-8 mt-16 lg:mt-24">
+      <div class="lg:col-span-10">
+        <p class="eyebrow text-sun-300 reveal">{t.hero.eyebrow}</p>
+
+        <h1
+          data-hero-title
+          class="display-serif mt-6 text-[clamp(2.8rem,8vw,7.5rem)]"
+        >
+          <span class="overflow-hidden block"><span data-split class="inline-block">{t.hero.title1}</span></span>
+          <span class="overflow-hidden block"><span data-split class="inline-block italic font-normal">{t.hero.title2}</span></span>
+          <span class="overflow-hidden block"><span data-split class="inline-block text-sun-300">{t.hero.title3}</span></span>
+          <span class="overflow-hidden block"><span data-split class="inline-block">{t.hero.title4}</span></span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8 items-end mt-16 reveal reveal-delay-2">
+      <div class="lg:col-span-5">
+        <p class="text-lg leading-relaxed text-ink-100/90 text-pretty" set:html={t.hero.intro}></p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a href="#categorias" data-magnetic class="btn-primary !bg-ink-50 !text-ink-900 hover:!bg-sun-300">
+            {t.hero.ctaPrimary}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#contacto" data-magnetic class="btn-ghost text-ink-50 hover:!text-ink-900">
+            {t.hero.ctaSecondary}
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 lg:col-start-8">
+        <dl class="grid grid-cols-3 gap-6 border-t border-ink-50/20 pt-8">
+          <div>
+            <dt class="text-[10px] font-mono uppercase tracking-[0.25em] text-ink-100/60">{t.hero.stat1Label}</dt>
+            <dd class="font-serif text-4xl mt-2">06<span class="text-sun-300">+</span></dd>
+          </div>
+          <div>
+            <dt class="text-[10px] font-mono uppercase tracking-[0.25em] text-ink-100/60">{t.hero.stat2Label}</dt>
+            <dd class="font-serif text-4xl mt-2">100<span class="text-sun-300">%</span></dd>
+            <p class="text-xs text-ink-100/60 mt-1">{t.hero.stat2Sub}</p>
+          </div>
+          <div>
+            <dt class="text-[10px] font-mono uppercase tracking-[0.25em] text-ink-100/60">{t.hero.stat3Label}</dt>
+            <dd class="font-serif text-4xl mt-2">SFA</dd>
+            <p class="text-xs text-ink-100/60 mt-1">{t.hero.stat3Sub}</p>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute right-6 lg:right-12 bottom-8 hidden md:flex flex-col items-center gap-3 text-ink-100/70 text-[10px] font-mono uppercase tracking-[0.3em]">
+    <span class="rotate-90 origin-center mt-12">{t.hero.scroll}</span>
+    <span class="w-px h-12 bg-ink-50/40"></span>
+  </div>
+</section>
+
+<section class="bg-ink-900 text-ink-50 overflow-hidden border-y border-white/5">
+  <div class="flex gap-12 py-6 whitespace-nowrap animate-marquee">
+    {Array.from({ length: 2 }).map(() => (
+      <div class="flex gap-12 items-center text-2xl font-serif italic flex-none">
+        {marquee.map((label) => (
+          <>
+            <span>{label}</span>
+            <span class="text-sun-300">&#9670;</span>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .aurora {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(120px);
+    opacity: 0.55;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .aurora-1 {
+    width: 50rem; height: 50rem;
+    background: radial-gradient(circle, #3e7a23 0%, transparent 65%);
+    top: -10rem; left: -8rem;
+    animation: float-a 22s ease-in-out infinite;
+  }
+  .aurora-2 {
+    width: 40rem; height: 40rem;
+    background: radial-gradient(circle, #f5b521 0%, transparent 60%);
+    bottom: -8rem; right: -6rem;
+    animation: float-b 28s ease-in-out infinite;
+  }
+  .aurora-3 {
+    width: 35rem; height: 35rem;
+    background: radial-gradient(circle, #b32a20 0%, transparent 60%);
+    top: 30%; right: 30%;
+    opacity: 0.35;
+    animation: float-c 32s ease-in-out infinite;
+  }
+  @keyframes float-a {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(8rem, 4rem); }
+  }
+  @keyframes float-b {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-6rem, -8rem); }
+  }
+  @keyframes float-c {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(4rem, -6rem); }
+  }
+  .grain {
+    position: absolute;
+    inset: -50%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    mix-blend-mode: overlay;
+    animation: grain-shift 1.2s steps(4) infinite;
+  }
+  @keyframes grain-shift {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2%, 3%); }
+    50% { transform: translate(2%, -1%); }
+    75% { transform: translate(-1%, 2%); }
+    100% { transform: translate(0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .grain { animation: none; }
+  }
+</style>

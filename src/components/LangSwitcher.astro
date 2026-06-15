@@ -1,0 +1,23 @@
+---
+import type { Lang } from '../i18n/translations';
+import { altLang, localizePath } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const alt = altLang(lang);
+const pathname = Astro.url.pathname;
+const altPath = localizePath(pathname, alt);
+---
+
+<a
+  href={altPath}
+  data-astro-reload
+  aria-label={alt === 'en' ? 'Switch to English' : 'Cambiar a Español'}
+  class="group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.25em] uppercase border border-current rounded-full px-3 py-1.5 transition hover:bg-current"
+>
+  <span class="opacity-60">{lang.toUpperCase()}</span>
+  <span class="opacity-30">/</span>
+  <span class="font-semibold group-hover:text-ink-50">{alt.toUpperCase()}</span>
+</a>

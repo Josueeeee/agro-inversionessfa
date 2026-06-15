@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://agro-inversionessfa.org/sitemap-index.xml
